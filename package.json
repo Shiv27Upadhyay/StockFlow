@@ -1,0 +1,31 @@
+{
+  "name": "stockflow",
+  "version": "0.1.0",
+  "private": true,
+  "description": "StockFlow — Multi-Outlet Inventory & Operations Management System",
+  "scripts": {
+    "dev": "concurrently -n API,WEB -c cyan,magenta \"npm run dev:server\" \"npm run dev:client\"",
+    "dev:client": "npm --prefix client run dev",
+    "dev:server": "npm --prefix server run dev",
+    "build": "npm run build:server && npm run build:client",
+    "build:client": "npm --prefix client run build",
+    "build:server": "npm --prefix server run build",
+    "typecheck": "npm --prefix client run typecheck && npm --prefix server run typecheck",
+    "prisma:format": "node scripts/prisma-env.mjs format",
+    "prisma:validate": "node scripts/prisma-env.mjs validate",
+    "prisma:generate": "node scripts/prisma-env.mjs generate",
+    "prisma:migrate:dev": "node scripts/prisma-env.mjs migrate dev",
+    "prisma:migrate:deploy": "node scripts/prisma-env.mjs migrate deploy",
+    "prisma:migrate:status": "node scripts/prisma-env.mjs migrate status",
+    "db:seed": "npm --prefix server exec -- tsx scripts/seed/seed.ts"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2",
+    "prisma": "6.19.3"
+  },
+  "dependencies": {
+    "@neon/config": "^1.20.0",
+    "@neon/env": "^2.2.1",
+    "@prisma/client": "6.19.3"
+  }
+}
