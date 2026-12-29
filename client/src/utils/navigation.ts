@@ -24,6 +24,7 @@ export const NAV_ITEMS: NavItem[] = [
     path: '/daily-stock',
     icon: ClipboardList,
     availability: 'planned',
+    requiredPermissions: ['inventory:read'],
     summary: 'Daily opening, stock received, closing count, and normal consumption tracking per outlet.',
     plannedScope: [
       'Enforce unique (Date, Outlet, Ingredient) stock logs',
@@ -37,6 +38,7 @@ export const NAV_ITEMS: NavItem[] = [
     path: '/food-waste',
     icon: Trash2,
     availability: 'planned',
+    requiredPermissions: ['waste:read'],
     summary: 'Granular waste incident logging with standardised reasons, INR cost snapshots, and reconciliation.',
     plannedScope: [
       'Log multiple waste reasons per outlet, ingredient, and date',
@@ -50,6 +52,7 @@ export const NAV_ITEMS: NavItem[] = [
     path: '/outlets',
     icon: Store,
     availability: 'planned',
+    requiredPermissions: ['outlets:read'],
     summary: 'Central registry for cloud-kitchen outlets, zones, managers, and operational status.',
     plannedScope: [
       'Manage active and inactive outlets beyond the initial 12-outlet roster',
@@ -63,6 +66,7 @@ export const NAV_ITEMS: NavItem[] = [
     path: '/ingredients',
     icon: Package,
     availability: 'planned',
+    requiredPermissions: ['ingredients:read'],
     summary: 'Standardised ingredient catalogue with strict unit governance, unit costs, and reorder levels.',
     plannedScope: [
       'Preserve unit consistency (kg, L, pcs, g, ml, pack) across all outlets',
@@ -76,6 +80,7 @@ export const NAV_ITEMS: NavItem[] = [
     path: '/analytics',
     icon: BarChart3,
     availability: 'planned',
+    requiredPermissions: ['inventory:read'],
     summary: 'Multi-outlet KPIs, date-range filtering, consumption breakdowns, and waste-cost charts.',
     plannedScope: [
       'Filter KPIs, outlet tables, and ingredient tables by outlet and date range',
@@ -89,6 +94,7 @@ export const NAV_ITEMS: NavItem[] = [
     path: '/governance',
     icon: ShieldCheck,
     availability: 'planned',
+    requiredAnyPermission: ['audit:read', 'users:manage'],
     summary: 'Authentication, role permissions, immutable audit trails, and reconciliation diagnostics.',
     plannedScope: [
       'Role-based access control for Central Admin, Outlet Manager, and Kitchen Staff',

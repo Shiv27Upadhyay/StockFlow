@@ -1,16 +1,44 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Boxes, X } from 'lucide-react';
-import { NAV_ITEMS } from '../../utils/navigation';
+import { useAuth } from '../../hooks/useAuth';
 import { cn } from '../../utils/cn';
+import { NAV_ITEMS } from '../../utils/navigation';
 
 interface SidebarProps {
   drawerOpen: boolean;
   onCloseDrawer: () => void;
 }
 
+function getInitials(fullName: string): string {
+  const parts = fullName.trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return 'SF';
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return `${parts[0][0] ?? ''}${parts[parts.length - 1][0] ?? ''}`.toUpperCase();
+}
+
 function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
   const { pathname } = useLocation();
+  const { user, hasPermission, hasRole } = useAuth();
+
+  const visibleItems = useMemo(
+    () =>
+      NAV_ITEMS.filter((item) => {
+        if (item.allowedRoles && item.allowedRoles.length > 0) {
+          if (!item.allowedRoles.some((role) => hasRole(role))) return false;
+        }
+        if (item.requiredPermissions && item.requiredPermissions.length > 0) {
+          if (!item.requiredPermissions.every((perm) => hasPermission(perm))) return false;
+        }
+        if (item.requiredAnyPermission && item.requiredAnyPermission.length > 0) {
+          if (!item.requiredAnyPermission.some((perm) => hasPermission(perm))) return false;
+        }
+        return true;
+      }),
+    [hasPermission, hasRole],
+  );
+
+  const initials = user ? getInitials(user.fullName) : 'SF';
 
   return (
     <div className="flex h-full flex-col bg-slate-900 text-slate-100">
@@ -29,7 +57,7 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
           Workspace
         </p>
         <ul className="space-y-1">
-          {NAV_ITEMS.map((item) => {
+          {visibleItems.map((item) => {
             const Icon = item.icon;
             const isActive = pathname === item.path;
             return (
@@ -67,14 +95,22 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
         </ul>
       </nav>
 
-      <div className="shrink-0 border-t border-slate-800 p-4">
-        <div className="rounded-lg bg-slate-800/60 px-3 py-2.5 text-xs text-slate-300">
-          <p className="font-medium text-slate-100">Phase 1: Foundation</p>
-          <p className="mt-0.5 text-[11px] text-slate-400">
-            Schema &amp; business modules pending approval.
-          </p>
+      {user && (
+        <div className="shrink-0 border-t border-slate-800 p-4">
+          <div className="flex items-center gap-3 rounded-lg bg-slate-800/60 px-3 py-2.5">
+            <div
+              aria-hidden="true"
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-sky-500/20 text-xs font-semibold text-sky-300 ring-1 ring-sky-400/30"
+            >
+              {initials}
+            </div>
+            <div className="min-w-0">
+              <p className="truncate text-xs font-semibold text-slate-100">{user.fullName}</p>
+              <p className="truncate text-[11px] text-slate-400">{user.role.name}</p>
+            </div>
+          </div>
         </div>
-      </div>
+      )}
     </div>
   );
 }
@@ -125,9 +161,13 @@ export function Sidebar({ drawerOpen, onCloseDrawer }: SidebarProps) {
           >
             <X className="h-5 w-5" aria-hidden="true" />
           </button>
-          <SidebarContent onNavigate={onCloseDrawer} />
+          <SidebarContent onNavigate={onNavigateClose(onCloseDrawer)} />
         </div>
       </dialog>
     </>
   );
+}
+
+function onNavigateClose(onCloseDrawer: () => void) {
+  return () => onCloseDrawer();
 }
