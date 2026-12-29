@@ -1,3 +1,4 @@
+import cookieParser from 'cookie-parser';
 import cors from 'cors';
 import express from 'express';
 import { env } from './config/env.js';
@@ -7,13 +8,16 @@ import apiRouter from './routes/index.js';
 export function createApp() {
   const app = express();
 
+  app.disable('x-powered-by');
   app.use(
     cors({
       origin: env.corsOrigin,
       credentials: true,
+      allowedHeaders: ['Content-Type', 'Authorization'],
     }),
   );
-  app.use(express.json());
+  app.use(express.json({ limit: '1mb' }));
+  app.use(cookieParser());
 
   app.use('/api', apiRouter);
 
