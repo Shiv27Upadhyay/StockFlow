@@ -23,7 +23,7 @@ export const NAV_ITEMS: NavItem[] = [
     label: 'Daily Stock',
     path: '/daily-stock',
     icon: ClipboardList,
-    availability: 'planned',
+    availability: 'ready',
     requiredPermissions: ['inventory:read'],
     summary: 'Daily opening, stock received, closing count, and normal consumption tracking per outlet.',
     plannedScope: [
@@ -37,7 +37,7 @@ export const NAV_ITEMS: NavItem[] = [
     label: 'Food Waste',
     path: '/food-waste',
     icon: Trash2,
-    availability: 'planned',
+    availability: 'ready',
     requiredPermissions: ['waste:read'],
     summary: 'Granular waste incident logging with standardised reasons, INR cost snapshots, and reconciliation.',
     plannedScope: [
@@ -51,7 +51,7 @@ export const NAV_ITEMS: NavItem[] = [
     label: 'Outlets',
     path: '/outlets',
     icon: Store,
-    availability: 'planned',
+    availability: 'ready',
     requiredPermissions: ['outlets:read'],
     summary: 'Central registry for cloud-kitchen outlets, zones, managers, and operational status.',
     plannedScope: [
@@ -65,7 +65,7 @@ export const NAV_ITEMS: NavItem[] = [
     label: 'Ingredients',
     path: '/ingredients',
     icon: Package,
-    availability: 'planned',
+    availability: 'ready',
     requiredPermissions: ['ingredients:read'],
     summary: 'Standardised ingredient catalogue with strict unit governance, unit costs, and reorder levels.',
     plannedScope: [
@@ -79,7 +79,7 @@ export const NAV_ITEMS: NavItem[] = [
     label: 'Analytics',
     path: '/analytics',
     icon: BarChart3,
-    availability: 'planned',
+    availability: 'ready',
     requiredPermissions: ['inventory:read'],
     summary: 'Multi-outlet KPIs, date-range filtering, consumption breakdowns, and waste-cost charts.',
     plannedScope: [
@@ -93,7 +93,7 @@ export const NAV_ITEMS: NavItem[] = [
     label: 'Audit & Access',
     path: '/governance',
     icon: ShieldCheck,
-    availability: 'planned',
+    availability: 'ready',
     requiredAnyPermission: ['audit:read', 'users:manage'],
     summary: 'Authentication, role permissions, immutable audit trails, and reconciliation diagnostics.',
     plannedScope: [

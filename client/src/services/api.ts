@@ -6,7 +6,56 @@ import type {
   LogoutAllResponse,
   LogoutResponse,
 } from '../types/auth';
+import type { DashboardFilters, DashboardResponse } from '../types/dashboard';
+import type {
+  AuditListResponse,
+  AuditQueryParams,
+  AuditSummaryResponse,
+  CreateUserPayload,
+  RoleListResponse,
+  UpdateUserPayload,
+  UserListResponse,
+  UserQueryParams,
+  UserResponse,
+} from '../types/governance';
 import type { HealthCheckPayload } from '../types/health';
+import type {
+  CategoryQueryParams,
+  CreateCategoryPayload,
+  CreateIngredientPayload,
+  IngredientCategoryListResponse,
+  IngredientCategoryResponse,
+  IngredientListResponse,
+  IngredientQueryParams,
+  IngredientResponse,
+  UpdateCategoryPayload,
+  UpdateIngredientPayload,
+} from '../types/ingredient';
+import type {
+  CreateInventoryPayload,
+  InventoryCarryoverResponse,
+  InventoryListResponse,
+  InventoryQueryParams,
+  InventoryResponse,
+  UpdateInventoryPayload,
+} from '../types/inventory';
+import type {
+  CreateOutletPayload,
+  OutletListResponse,
+  OutletQueryParams,
+  OutletResponse,
+  UpdateOutletPayload,
+} from '../types/outlet';
+import type {
+  CreateWastePayload,
+  UpdateWastePayload,
+  VoidWastePayload,
+  WasteEventResponse,
+  WasteListResponse,
+  WasteQueryParams,
+  WasteReasonListResponse,
+  WasteSummaryResponse,
+} from '../types/waste';
 
 const API_BASE_URL =
   (import.meta.env.VITE_API_BASE_URL as string | undefined)?.replace(/\/$/, '') ?? '/api';
@@ -282,5 +331,375 @@ export async function fetchCurrentUser(signal?: AbortSignal): Promise<CurrentUse
   return apiFetch<CurrentUserResponse>('/auth/me', {
     method: 'GET',
     signal,
+  });
+}
+
+// -----------------------------------------------------------------------------
+// Outlets API helpers
+// -----------------------------------------------------------------------------
+
+export async function fetchOutlets(
+  params: OutletQueryParams = {},
+  signal?: AbortSignal,
+): Promise<OutletListResponse> {
+  const qs = new URLSearchParams();
+  if (params.page !== undefined) qs.set('page', String(params.page));
+  if (params.limit !== undefined) qs.set('limit', String(params.limit));
+  if (params.search?.trim()) qs.set('search', params.search.trim());
+  if (params.cityZone?.trim()) qs.set('cityZone', params.cityZone.trim());
+  if (params.isActive !== undefined) qs.set('isActive', String(params.isActive));
+
+  const query = qs.toString();
+  return apiFetch<OutletListResponse>(query ? `/outlets?${query}` : '/outlets', {
+    method: 'GET',
+    signal,
+  });
+}
+
+export async function createOutletRequest(payload: CreateOutletPayload): Promise<OutletResponse> {
+  return apiFetch<OutletResponse>('/outlets', {
+    method: 'POST',
+    body: payload,
+  });
+}
+
+export async function updateOutletRequest(
+  id: string,
+  payload: UpdateOutletPayload,
+): Promise<OutletResponse> {
+  return apiFetch<OutletResponse>(`/outlets/${encodeURIComponent(id)}`, {
+    method: 'PATCH',
+    body: payload,
+  });
+}
+
+// -----------------------------------------------------------------------------
+// Ingredient Categories & Ingredients API helpers
+// -----------------------------------------------------------------------------
+
+export async function fetchIngredientCategories(
+  params: CategoryQueryParams = {},
+  signal?: AbortSignal,
+): Promise<IngredientCategoryListResponse> {
+  const qs = new URLSearchParams();
+  if (params.search?.trim()) qs.set('search', params.search.trim());
+  if (params.isActive !== undefined) qs.set('isActive', String(params.isActive));
+
+  const query = qs.toString();
+  return apiFetch<IngredientCategoryListResponse>(
+    query ? `/ingredients/categories?${query}` : '/ingredients/categories',
+    {
+      method: 'GET',
+      signal,
+    },
+  );
+}
+
+export async function createIngredientCategoryRequest(
+  payload: CreateCategoryPayload,
+): Promise<IngredientCategoryResponse> {
+  return apiFetch<IngredientCategoryResponse>('/ingredients/categories', {
+    method: 'POST',
+    body: payload,
+  });
+}
+
+export async function updateIngredientCategoryRequest(
+  id: string,
+  payload: UpdateCategoryPayload,
+): Promise<IngredientCategoryResponse> {
+  return apiFetch<IngredientCategoryResponse>(
+    `/ingredients/categories/${encodeURIComponent(id)}`,
+    {
+      method: 'PATCH',
+      body: payload,
+    },
+  );
+}
+
+export async function fetchIngredients(
+  params: IngredientQueryParams = {},
+  signal?: AbortSignal,
+): Promise<IngredientListResponse> {
+  const qs = new URLSearchParams();
+  if (params.page !== undefined) qs.set('page', String(params.page));
+  if (params.limit !== undefined) qs.set('limit', String(params.limit));
+  if (params.search?.trim()) qs.set('search', params.search.trim());
+  if (params.categoryId?.trim()) qs.set('categoryId', params.categoryId.trim());
+  if (params.isActive !== undefined) qs.set('isActive', String(params.isActive));
+
+  const query = qs.toString();
+  return apiFetch<IngredientListResponse>(query ? `/ingredients?${query}` : '/ingredients', {
+    method: 'GET',
+    signal,
+  });
+}
+
+export async function createIngredientRequest(
+  payload: CreateIngredientPayload,
+): Promise<IngredientResponse> {
+  return apiFetch<IngredientResponse>('/ingredients', {
+    method: 'POST',
+    body: payload,
+  });
+}
+
+export async function updateIngredientRequest(
+  id: string,
+  payload: UpdateIngredientPayload,
+): Promise<IngredientResponse> {
+  return apiFetch<IngredientResponse>(`/ingredients/${encodeURIComponent(id)}`, {
+    method: 'PATCH',
+    body: payload,
+  });
+}
+
+// -----------------------------------------------------------------------------
+// Daily Inventory Logs API helpers
+// -----------------------------------------------------------------------------
+
+export async function fetchInventoryLogs(
+  params: InventoryQueryParams = {},
+  signal?: AbortSignal,
+): Promise<InventoryListResponse> {
+  const qs = new URLSearchParams();
+  if (params.page !== undefined) qs.set('page', String(params.page));
+  if (params.limit !== undefined) qs.set('limit', String(params.limit));
+  if (params.search?.trim()) qs.set('search', params.search.trim());
+  if (params.outletId?.trim()) qs.set('outletId', params.outletId.trim());
+  if (params.ingredientId?.trim()) qs.set('ingredientId', params.ingredientId.trim());
+  if (params.logDate?.trim()) qs.set('logDate', params.logDate.trim());
+  if (params.startDate?.trim()) qs.set('startDate', params.startDate.trim());
+  if (params.endDate?.trim()) qs.set('endDate', params.endDate.trim());
+  if (params.status) qs.set('status', params.status);
+
+  const query = qs.toString();
+  return apiFetch<InventoryListResponse>(query ? `/inventory?${query}` : '/inventory', {
+    method: 'GET',
+    signal,
+  });
+}
+
+export async function fetchInventoryCarryover(
+  outletId: string,
+  ingredientId: string,
+  logDate: string,
+  signal?: AbortSignal,
+): Promise<InventoryCarryoverResponse> {
+  const qs = new URLSearchParams({ outletId, ingredientId, logDate });
+  return apiFetch<InventoryCarryoverResponse>(`/inventory/carryover?${qs.toString()}`, {
+    method: 'GET',
+    signal,
+  });
+}
+
+export async function createInventoryLogRequest(
+  payload: CreateInventoryPayload,
+): Promise<InventoryResponse> {
+  return apiFetch<InventoryResponse>('/inventory', {
+    method: 'POST',
+    body: payload,
+  });
+}
+
+export async function updateInventoryLogRequest(
+  id: string,
+  payload: UpdateInventoryPayload,
+): Promise<InventoryResponse> {
+  return apiFetch<InventoryResponse>(`/inventory/${encodeURIComponent(id)}`, {
+    method: 'PATCH',
+    body: payload,
+  });
+}
+
+// -----------------------------------------------------------------------------
+// Food Waste API helpers
+// -----------------------------------------------------------------------------
+
+function buildWasteQueryString(params: WasteQueryParams): string {
+  const qs = new URLSearchParams();
+  if (params.page !== undefined) qs.set('page', String(params.page));
+  if (params.limit !== undefined) qs.set('limit', String(params.limit));
+  if (params.search?.trim()) qs.set('search', params.search.trim());
+  if (params.outletId?.trim()) qs.set('outletId', params.outletId.trim());
+  if (params.ingredientId?.trim()) qs.set('ingredientId', params.ingredientId.trim());
+  if (params.wasteReasonId?.trim()) qs.set('wasteReasonId', params.wasteReasonId.trim());
+  if (params.startDate?.trim()) qs.set('startDate', params.startDate.trim());
+  if (params.endDate?.trim()) qs.set('endDate', params.endDate.trim());
+  if (params.includeVoided !== undefined) qs.set('includeVoided', String(params.includeVoided));
+  if (params.reconciliationStatus) qs.set('reconciliationStatus', params.reconciliationStatus);
+  return qs.toString();
+}
+
+export async function fetchWasteReasons(signal?: AbortSignal): Promise<WasteReasonListResponse> {
+  return apiFetch<WasteReasonListResponse>('/waste/reasons', {
+    method: 'GET',
+    signal,
+  });
+}
+
+export async function fetchWasteEvents(
+  params: WasteQueryParams = {},
+  signal?: AbortSignal,
+): Promise<WasteListResponse> {
+  const query = buildWasteQueryString(params);
+  return apiFetch<WasteListResponse>(query ? `/waste?${query}` : '/waste', {
+    method: 'GET',
+    signal,
+  });
+}
+
+export async function fetchWasteSummary(
+  params: Omit<WasteQueryParams, 'page' | 'limit' | 'includeVoided'> = {},
+  signal?: AbortSignal,
+): Promise<WasteSummaryResponse> {
+  const query = buildWasteQueryString(params);
+  return apiFetch<WasteSummaryResponse>(query ? `/waste/summary?${query}` : '/waste/summary', {
+    method: 'GET',
+    signal,
+  });
+}
+
+export async function createWasteEventRequest(
+  payload: CreateWastePayload,
+): Promise<WasteEventResponse> {
+  return apiFetch<WasteEventResponse>('/waste', {
+    method: 'POST',
+    body: payload,
+  });
+}
+
+export async function updateWasteEventRequest(
+  id: string,
+  payload: UpdateWastePayload,
+): Promise<WasteEventResponse> {
+  return apiFetch<WasteEventResponse>(`/waste/${encodeURIComponent(id)}`, {
+    method: 'PATCH',
+    body: payload,
+  });
+}
+
+export async function voidWasteEventRequest(
+  id: string,
+  payload: VoidWastePayload,
+): Promise<WasteEventResponse> {
+  return apiFetch<WasteEventResponse>(`/waste/${encodeURIComponent(id)}/void`, {
+    method: 'POST',
+    body: payload,
+  });
+}
+
+// -----------------------------------------------------------------------------
+// Dashboard & Analytics API helper
+// -----------------------------------------------------------------------------
+
+export async function fetchDashboardAnalytics(
+  params: DashboardFilters = {},
+  signal?: AbortSignal,
+): Promise<DashboardResponse> {
+  const qs = new URLSearchParams();
+  if (params.outletId?.trim()) qs.set('outletId', params.outletId.trim());
+  if (params.startDate?.trim()) qs.set('startDate', params.startDate.trim());
+  if (params.endDate?.trim()) qs.set('endDate', params.endDate.trim());
+  const query = qs.toString();
+  return apiFetch<DashboardResponse>(query ? `/dashboard?${query}` : '/dashboard', {
+    method: 'GET',
+    signal,
+  });
+}
+
+// -----------------------------------------------------------------------------
+// Audit Logs API helpers (read-only)
+// -----------------------------------------------------------------------------
+
+function buildAuditQueryString(params: AuditQueryParams): string {
+  const qs = new URLSearchParams();
+  if (params.page !== undefined) qs.set('page', String(params.page));
+  if (params.limit !== undefined) qs.set('limit', String(params.limit));
+  if (params.actorUserId) qs.set('actorUserId', params.actorUserId);
+  if (params.action) qs.set('action', params.action);
+  if (params.entityType?.trim()) qs.set('entityType', params.entityType.trim());
+  if (params.entityId) qs.set('entityId', params.entityId);
+  if (params.outletId) qs.set('outletId', params.outletId);
+  if (params.startDate) qs.set('startDate', params.startDate);
+  if (params.endDate) qs.set('endDate', params.endDate);
+  if (params.search?.trim()) qs.set('search', params.search.trim());
+  return qs.toString();
+}
+
+export async function fetchAuditLogs(
+  params: AuditQueryParams = {},
+  signal?: AbortSignal,
+): Promise<AuditListResponse> {
+  const query = buildAuditQueryString(params);
+  return apiFetch<AuditListResponse>(query ? `/audit?${query}` : '/audit', {
+    method: 'GET',
+    signal,
+  });
+}
+
+export async function fetchAuditSummary(
+  params: Omit<AuditQueryParams, 'page' | 'limit'> = {},
+  signal?: AbortSignal,
+): Promise<AuditSummaryResponse> {
+  const query = buildAuditQueryString(params);
+  return apiFetch<AuditSummaryResponse>(query ? `/audit/summary?${query}` : '/audit/summary', {
+    method: 'GET',
+    signal,
+  });
+}
+
+// -----------------------------------------------------------------------------
+// User Access Management API helpers (CENTRAL_ADMIN only)
+// -----------------------------------------------------------------------------
+
+export async function fetchRoles(signal?: AbortSignal): Promise<RoleListResponse> {
+  return apiFetch<RoleListResponse>('/users/roles', {
+    method: 'GET',
+    signal,
+  });
+}
+
+export async function fetchUsers(
+  params: UserQueryParams = {},
+  signal?: AbortSignal,
+): Promise<UserListResponse> {
+  const qs = new URLSearchParams();
+  if (params.page !== undefined) qs.set('page', String(params.page));
+  if (params.limit !== undefined) qs.set('limit', String(params.limit));
+  if (params.search?.trim()) qs.set('search', params.search.trim());
+  if (params.roleId) qs.set('roleId', params.roleId);
+  if (params.isActive !== undefined) qs.set('isActive', String(params.isActive));
+  const query = qs.toString();
+  return apiFetch<UserListResponse>(query ? `/users?${query}` : '/users', {
+    method: 'GET',
+    signal,
+  });
+}
+
+export async function createUserRequest(payload: CreateUserPayload): Promise<UserResponse> {
+  return apiFetch<UserResponse>('/users', {
+    method: 'POST',
+    body: payload,
+  });
+}
+
+export async function updateUserRequest(
+  id: string,
+  payload: UpdateUserPayload,
+): Promise<UserResponse> {
+  return apiFetch<UserResponse>(`/users/${encodeURIComponent(id)}`, {
+    method: 'PATCH',
+    body: payload,
+  });
+}
+
+export async function updateUserStatusRequest(
+  id: string,
+  isActive: boolean,
+): Promise<UserResponse> {
+  return apiFetch<UserResponse>(`/users/${encodeURIComponent(id)}/status`, {
+    method: 'PATCH',
+    body: { isActive },
   });
 }

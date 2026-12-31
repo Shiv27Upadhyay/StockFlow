@@ -7,6 +7,7 @@ import { Badge } from './Badge';
 interface ChartFrameProps {
   title: string;
   description: string;
+  badgeLabel?: string;
   children?: ReactElement;
 }
 
@@ -14,7 +15,7 @@ interface ChartFrameProps {
  * Reusable chart shell powered by Recharts ResponsiveContainer.
  * Renders an honest awaiting-schema state when no live dataset is wired.
  */
-export function ChartFrame({ title, description, children }: ChartFrameProps) {
+export function ChartFrame({ title, description, badgeLabel, children }: ChartFrameProps) {
   return (
     <Card className="p-5">
       <div className="mb-4 flex items-start justify-between gap-3">
@@ -22,7 +23,9 @@ export function ChartFrame({ title, description, children }: ChartFrameProps) {
           <h3 className="text-sm font-semibold text-slate-900">{title}</h3>
           <p className="mt-0.5 text-xs text-slate-500">{description}</p>
         </div>
-        <Badge variant="neutral">Awaiting API</Badge>
+        <Badge variant={children ? 'success' : 'neutral'}>
+          {badgeLabel ?? (children ? 'Live Data' : 'Awaiting API')}
+        </Badge>
       </div>
 
       {children ? (

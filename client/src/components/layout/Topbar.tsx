@@ -10,7 +10,9 @@ import {
   Store,
 } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
+import { fetchOutlets } from '../../services/api';
 import type { HealthConnectionState } from '../../types/health';
+import type { Outlet } from '../../types/outlet';
 import { Badge } from '../ui/Badge';
 
 interface TopbarProps {
@@ -40,9 +42,38 @@ export function Topbar({
   const { user, activeOutletId, setActiveOutletId, logout, logoutAll } = useAuth();
   const [menuOpen, setMenuOpen] = useState(false);
   const [signingOutMode, setSigningOutMode] = useState<'none' | 'single' | 'all'>('none');
+  const [apiOutlets, setApiOutlets] = useState<Pick<Outlet, 'id' | 'code' | 'name'>[]>([]);
   const menuContainerRef = useRef<HTMLDivElement>(null);
 
   const isSigningOut = signingOutMode !== 'none';
+  const isGlobalScope = Boolean(user?.role.isGlobalScope);
+
+  // Load real active outlets from GET /api/outlets for global-scope users.
+  // Scoped users strictly see their assigned outlets from AuthContext.
+  useEffect(() => {
+    if (!user || !isGlobalScope) {
+      setApiOutlets([]);
+      return;
+    }
+
+    const controller = new AbortController();
+    const load = () => {
+      fetchOutlets({ isActive: true, limit: 100 }, controller.signal)
+        .then((res) => {
+          setApiOutlets(res.data.map((o) => ({ id: o.id, code: o.code, name: o.name })));
+        })
+        .catch(() => {
+          // Keep existing fallback silently on transient fetch errors.
+        });
+    };
+
+    load();
+    window.addEventListener('stockflow:outlets-changed', load);
+    return () => {
+      controller.abort();
+      window.removeEventListener('stockflow:outlets-changed', load);
+    };
+  }, [user, isGlobalScope]);
 
   // Close user menu on outside click or Escape key.
   useEffect(() => {
@@ -114,7 +145,7 @@ export function Topbar({
   const renderOutletControl = () => {
     if (!user) return null;
     const isGlobal = user.role.isGlobalScope;
-    const outlets = user.outlets;
+    const outlets = isGlobal && apiOutlets.length > 0 ? apiOutlets : user.outlets;
 
     // Global admin with no explicit outlet assignments: simple global badge.
     if (isGlobal && outlets.length === 0) {
